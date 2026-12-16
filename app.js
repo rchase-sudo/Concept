@@ -564,6 +564,16 @@
       </details>`;
   }
 
+  // existing conditions downloads, offered as soon as the EC drawing exists (not only after the layout)
+  function ecDownloads(j) {
+    const f = j.files || {};
+    const d = [["PDF", f.ec?.["existing_conditions.pdf"], fileName(j, "Existing Conditions", "pdf")],
+               ["DXF", f.ec?.["existing_conditions.dxf"], fileName(j, "Existing Conditions", "dxf")],
+               ["Aerial JPG", f.ec?.["aerial.jpg"], fileName(j, "Aerial", "jpg")],
+               ["Aerial JGW", f.ec?.["aerial.jgw"], fileName(j, "Aerial", "jgw")]].filter((x) => x[1]);
+    return d.length ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><span class="note">Download existing conditions:</span>${d.map(([l, u, n]) => `<a class="btn sm" href="${u}" download="${esc(n)}" target="_blank" rel="noopener">${l}</a>`).join("")}</div>` : "";
+  }
+
   function viewWorking(j) {
     const ec = j.files?.ec?.["existing_conditions.png"];
     const msg = {
@@ -575,7 +585,7 @@
     return `
       <div class="card working"><div class="spin"></div><div><div class="w1">${esc(msg)}</div>
         <div class="w2">${esc(j.progress || "")} · usually 1–5 minutes · this page updates on its own</div></div></div>
-      ${ec ? `<div class="card"><h3>Existing conditions</h3><img class="plan" src="${ec}" data-a="zoom" data-src="${ec}" alt="Existing conditions"></div>` : ""}`;
+      ${ec ? `<div class="card"><h3>Existing conditions</h3><img class="plan" src="${ec}" data-a="zoom" data-src="${ec}" alt="Existing conditions">${ecDownloads(j)}</div>` : ""}`;
   }
 
   function viewError(j) {
@@ -645,7 +655,7 @@
     return `
       <div class="grid2">
         <div>
-          ${ec ? `<div class="card" style="padding:12px"><img class="plan" src="${ec}" data-a="zoom" data-src="${ec}" alt="Existing conditions"></div>` : ""}
+          ${ec ? `<div class="card" style="padding:12px"><img class="plan" src="${ec}" data-a="zoom" data-src="${ec}" alt="Existing conditions">${ecDownloads(j)}</div>` : ""}
           <div class="card">
             <h3>Site</h3>
             <div class="kv">
@@ -917,7 +927,7 @@
         ${testfitButton(j, true)}
         ${state.error ? `<div class="err-box" style="margin-top:12px">${esc(state.error)}</div>` : ""}
       </div>
-      ${f.ec?.["existing_conditions.png"] ? `<div class="card" style="padding:12px;margin-top:16px"><img class="plan" src="${f.ec["existing_conditions.png"]}" data-a="zoom" data-src="${f.ec["existing_conditions.png"]}" alt="Existing conditions"></div>` : ""}`;
+      ${f.ec?.["existing_conditions.png"] ? `<div class="card" style="padding:12px;margin-top:16px"><img class="plan" src="${f.ec["existing_conditions.png"]}" data-a="zoom" data-src="${f.ec["existing_conditions.png"]}" alt="Existing conditions">${ecDownloads(j)}</div>` : ""}`;
     const png = f.layout?.["concept_plan.png"];
     const dls = [
       ["Concept plan (PDF)", f.layout?.["concept_plan.pdf"], fileName(j, "Concept Plan", "pdf")],
